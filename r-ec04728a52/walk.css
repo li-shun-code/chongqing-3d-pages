@@ -231,3 +231,47 @@ kbd{font:inherit;font-family:system-ui,monospace;font-size:11px;border:1px solid
 }
 
 #game:has(#panel.tea-greeting:not([hidden])) #interact{visibility:hidden}
+
+
+#dayBtn .clock-caret{color:#d4c6a8;font-size:13px;margin-left:auto}
+#clockPicker{
+  --clock-row:46px;position:fixed;inset:max(64px,calc(env(safe-area-inset-top) + 52px)) max(20px,env(safe-area-inset-right)) auto auto;
+  margin:0;padding:15px 16px;color:var(--ink);width:min(308px,calc(100vw - 28px));
+  border-color:#d9c4a465;background:#1a292cf7;box-shadow:0 14px 44px #0210138c;
+}
+#clockPicker::backdrop{background:#07161969}
+.clock-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #f4deba24;padding:0 0 12px}
+.clock-head h2{font-size:17px;font-weight:675;line-height:1.35}
+#clockPreview{color:var(--gold);font-size:18px;font-weight:700;letter-spacing:.05em;font-variant-numeric:tabular-nums}
+.clock-dials{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 13px}
+.clock-dials p{font-size:12px;line-height:1.4;color:#d2d8d3;text-align:center;margin:0 0 5px}
+.clock-wheel-wrap{position:relative;border-radius:8px;overflow:hidden;background:#132125}
+.clock-wheel-wrap::after{
+  content:"";position:absolute;pointer-events:none;inset:var(--clock-row) 3px;z-index:0;
+  border:1px solid #f4d59891;border-radius:6px;background:#e5bc8422;
+}
+.clock-wheel{height:calc(3 * var(--clock-row));position:relative;z-index:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  scroll-snap-type:y mandatory;scrollbar-width:none;user-select:none;outline:none;font-variant-numeric:tabular-nums;
+}
+.clock-wheel::-webkit-scrollbar{display:none}
+.clock-wheel:focus-visible{outline:2px solid #f5d6a0;outline-offset:-2px;border-radius:8px}
+.clock-wheel::before,.clock-wheel::after{content:"";display:block;height:var(--clock-row)}
+.clock-choice{display:grid;place-items:center;height:var(--clock-row);scroll-snap-align:center;font-size:21px;color:#b2bdb9;cursor:pointer}
+.clock-choice[data-current]{color:#ffdfac;font-weight:750}
+.clock-actions{display:grid;grid-template-columns:.84fr 1.16fr;gap:9px}
+.clock-actions button{min-height:44px;font-size:14px}
+@media(max-width:550px),(max-height:460px){
+  #clockPicker{inset:auto max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));margin-inline:auto}
+}
+@media(max-height:325px){#clockPicker{--clock-row:40px;padding:10px 12px}}
+
+#streetKeys{position:absolute;z-index:2;right:max(15px,env(safe-area-inset-right));bottom:max(40px,calc(env(safe-area-inset-bottom) + 26px));display:flex;gap:6px;align-items:center}
+#streetKeys .button{min-height:42px;padding:7px 13px;color:#fff;background:#18211fe0;font:600 12px/1.25 sans-serif;border:1px solid #ffffff55;border-radius:20px}
+#streetKeys button[aria-busy=true]{filter:brightness(.82)} #streetKeys .button{touch-action:none;user-select:none}#crosshair{position:absolute;top:50%;left:50%;height:5px;width:5px;border-radius:50%;transform:translate(-50%,-50%);background:#8debdc;box-shadow:0 0 0 1px #142c2c;pointer-events:none}
+#game.compact #streetKeys,#game:has(#panel:not([hidden])) #streetKeys,#game:has(#travelMap[open]) #streetKeys{display:none}
+#game:has(#clockPicker[open]) #streetKeys{display:none}
+
+
+#panelVoice:not([hidden]){min-height:38px;margin:16px 7px 0 0;padding:8px 10px;border:1px solid #a8b9a758;border-radius:7px;background:#254040;color:#eff0de;font-size:13px}
+#panelVoice:not([hidden]):hover{background:#315251}
+@media(pointer:coarse){#panelVoice:not([hidden]){min-height:43px}}
