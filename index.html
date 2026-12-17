@@ -2,11 +2,12 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <meta name="build" content="a0a1206ec3">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="description" content="可步行、开车和进店的重庆渝中江边街区原型。">
   <title>山城 · 江岸日常</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='12' fill='%23182627'/%3E%3Cpath d='M8 34h9l5-13 6 9 6-15 8 19' fill='none' stroke='%23fbd19a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./walk.css" />
+  <link rel="stylesheet" href="./r-a0a1206ec3/walk.css" />
 </head>
 <body>
   <main id="game" aria-label="重庆三维街区模拟">
@@ -21,6 +22,7 @@
     </section>
     <aside id="overview" aria-label="地图与选项">
       <div class="top-actions">
+        <button type="button" id="recallDrone" class="glass button" title="G / Esc · 收回镜头" hidden>收回镜头</button>
         <button type="button" id="mapBtn" class="glass button" title="M · 打开大地图" aria-haspopup="dialog" aria-expanded="false">
           <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.4 4.9 7.3 3l5.3 2 5-2v12.1l-5 2-5.3-2-4.9 2V4.9Z M7.3 3v12.1 M12.6 5v12.1" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg><span>地图</span>
         </button>
@@ -31,7 +33,7 @@
           <button type="button" id="dayBtn" class="glass button" aria-label="切换白天或夜晚" aria-pressed="false"><span id="dayIcon" aria-hidden="true">☀</span><span id="dayLabel">16:20</span></button>
           <button id="weatherBtn" class="glass button" type="button" aria-label="切换晴雾雨" hidden>晴朗</button>
           <button id="viewBtn" class="glass button" type="button" aria-label="切换第一第三人称">第三人称</button>
-          <button id="flyBtn" class="glass button" type="button" aria-label="起飞或降落">观景飞行</button>
+          <button id="droneBtn" class="glass button" type="button" aria-label="切换无人机镜头" aria-pressed="false">无人机镜头</button>
           <button type="button" id="quietBtn" class="glass button" title="H · 隐藏行走提示" aria-pressed="false">取景</button>
           <button type="button" id="infoBtn" class="glass button" aria-label="查看操控与地图说明" aria-haspopup="dialog">操作说明</button>
         </div>
@@ -44,14 +46,19 @@
       </header>
       <div class="atlas-body">
         <div class="atlas-map">
-          <p class="atlas-legend"><b>▲</b> 我的位置 <i></i><b>●</b> 可传送点 <i></i> 游戏地图，不作导航</p>
+          <p class="atlas-legend"><b>▲</b> 我的位置 <i></i><b id="atlasPinLegend">●</b> <span id="atlasPinLabel">可传送点</span> <i></i> 游戏地图，不作导航</p>
           <div id="mapDrawing">
             <canvas id="worldMap" width="660" height="520" aria-label="街区全图，白色箭头是当前位置"></canvas>
             <div id="travelPins"></div>
           </div>
         </div>
-        <section class="atlas-sidebar" aria-label="传送地点和任务">
-          <p class="eyebrow">选一个地点</p><div id="travelList"></div>
+        <section class="atlas-sidebar" aria-label="地图地点、地标和任务">
+          <div id="atlasLayers" role="group" aria-label="地图图层">
+            <button type="button" id="atlasPlaces" aria-pressed="true" aria-controls="travelList">传送地点</button>
+            <button type="button" id="atlasLandmarks" aria-pressed="false" aria-controls="landmarkList">认识地标</button>
+          </div>
+          <div id="travelList"></div>
+          <div id="landmarkList" hidden></div>
           <details id="objective">
             <summary>委托与路线</summary>
             <p class="eyebrow"><span id="questName">街区委托</span> <span id="stepNum">01 / 04</span></p>
@@ -79,7 +86,7 @@
     </div>
     <div id="touch" aria-label="触屏操控">
       <div id="stick" aria-label="移动摇杆"><span id="stickHandle"></span><i>移动</i></div>
-      <div id="flightPads" hidden><button aria-label="飞行升高" id="ascend" type="button">升</button><button aria-label="飞行下降" id="descend" type="button">降</button></div>
+      <div id="dronePads" hidden><button aria-label="镜头升高" id="ascend" type="button">升</button><button aria-label="镜头下降" id="descend" type="button">降</button></div>
       <div id="pedals" hidden><button aria-label="倒车" id="reverse" type="button">倒</button><button aria-label="刹车" id="brake" type="button">停</button><button aria-label="油门" id="accelerate" type="button">油</button></div>
     </div>
     <footer class="foot">
@@ -99,12 +106,12 @@
             <div><dt>开车</dt><dd>W 油门，S 刹车／倒车，A/D 转向，空格制动。停车后按 E 下车。</dd></div>
             <div><dt>触屏</dt><dd>摇杆移动／转向；开车用右侧油门、刹车和倒车，拖动画面看周围。</dd></div>
             <div><dt>地铁</dt><dd>点「坐地铁」找站口，步行到站牌，按 E 或点交互。沿加速通道下行后等候开门，先上车、过江，到站后下车，再出站或点返程。路线、站台和运行时间仅为体验设计。</dd></div>
-            <div><dt>地图</dt><dd>M 或点地图按钮；选地点并确认才传送，汽车留在原地，不算过桥、登顶或送达。地铁、电梯、飞行、持竿时不能传送。观音桥和南坪目前是独立可步行街区，经全图切换。</dd></div>
+            <div><dt>地图</dt><dd>M 或点地图按钮；选地点并确认才传送，汽车留在原地，不算过桥、步行到访前庭或送达。地铁、电梯内或持竿时不能传送；取景时请先收回镜头。观音桥和南坪目前是独立可步行街区，经全图切换。</dd></div>
             <div><dt>钓鱼</dt><dd>沿嘉滨路顺江走到「嘉陵江垂钓台」指示牌，从开口沿台阶走下。到木平台靠栏处按 E 抛竿，浮漂晃动时按 E 收竿。</dd></div>
             <div><dt>昼夜</dt><dd>T 切换昼夜。Y 单独切换晴、雾、雨，不会改变时刻。</dd></div>
-            <div><dt>视角</dt><dd>V 切换第一／第三人称。G 启用观景飞行，R 上升、F 下降。飞行不计跨桥或登山到访，G 在安全步行面上降落。</dd></div>
+            <div><dt>视角</dt><dd>V 切换第一／第三人称。户外按 G 或点「无人机镜头」取景，人物留在原地；WASD 平移、R/F 升降，拖动画面或用方向键和 PageUp/PageDown 转动镜头。再按 G、Esc 或点「收回镜头」回到原视角。</dd></div>
           </dl>
-          <p id="attribution">地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap contributors</a> · ODbL 1.0 | 地表 Copernicus DEM GLO-30 | 店铺、街道尺度及建筑造型为艺术改编。角色、委托均虚构，不作导航或测绘。 <a href="./credits.html" target="_blank" rel="noopener">素材署名与数据许可</a></p>
+          <p id="attribution">地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap contributors</a> · ODbL 1.0 | 地表 Copernicus DEM GLO-30 | 店铺、街道尺度及建筑造型为艺术改编。角色、委托均虚构，不作导航或测绘。 <a href="./credits.html">素材署名与数据许可</a></p>
           <div class="help-actions"><button type="button" id="returnStart">回街口，保留任务</button><button type="button" id="reset">清空进度重开</button></div>
         </div>
         <button id="panelConfirm" type="button" class="primary">继续</button>
@@ -113,7 +120,7 @@
     <div id="loading" class="loading"><span class="eyebrow">重庆 · 渝中</span><strong>山城 · 江岸日常</strong><p id="loadMessage">正在加载街区…</p></div>
     <noscript>此街区体验需要启用 JavaScript。</noscript>
   </main>
-  
-  <script type="module" src="./walk.js"></script>
+  <script>if(location.protocol==='file:')document.getElementById('loadMessage').textContent='请使用正式 HTTPS 试玩链接打开。';</script>
+  <script type="module" src="./r-a0a1206ec3/walk.js"></script>
 </body>
 </html>
