@@ -275,3 +275,12 @@ kbd{font:inherit;font-family:system-ui,monospace;font-size:11px;border:1px solid
 #panelVoice:not([hidden]){min-height:38px;margin:16px 7px 0 0;padding:8px 10px;border:1px solid #a8b9a758;border-radius:7px;background:#254040;color:#eff0de;font-size:13px}
 #panelVoice:not([hidden]):hover{background:#315251}
 @media(pointer:coarse){#panelVoice:not([hidden]){min-height:43px}}
+
+#lifeBar{display:block;width:62px;height:4px;margin:.25rem .11rem 0;appearance:none;border:0;border-radius:10px;overflow:hidden;background:#122319b0;color:#9de1ac}
+#lifeBar::-webkit-progress-bar{background:#122319b0;border-radius:10px}
+#lifeBar::-webkit-progress-value{background:#9de1ac;border-radius:10px}#lifeBar::-moz-progress-bar{background:#9de1ac;border-radius:10px}
+#lifeBar.hurt::-webkit-progress-value{background:#f5a96d}#lifeBar.hurt::-moz-progress-bar{background:#f5a96d}
+#downState{position:absolute;inset:0;z-index:12;display:grid;justify-items:center;align-content:center;gap:5px;text-align:center;background:#241b1dd9;color:#fff6e9;pointer-events:none}
+#downState span{font-size:12px;letter-spacing:.12em;color:#f4bcaa}#downState strong{font-size:clamp(23px,4.7vw,46px)}#downState small{font-size:13px;color:#f0e1cf}
+.playerDown :is(#overview,#interact,#streetKeys,#touch,#marker){visibility:hidden}
+@media(max-width:800px){#lifeBar{width:49px;height:4px}}

@@ -2,15 +2,16 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="build" content="ec04728a52">
+  <meta name="build" content="8be3690c8a">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="description" content="可步行、开车和进店的重庆渝中江边街区原型。">
   <title>山城 · 江岸日常</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='12' fill='%23182627'/%3E%3Cpath d='M8 34h9l5-13 6 9 6-15 8 19' fill='none' stroke='%23fbd19a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./r-ec04728a52/walk.css" />
+  <link rel="stylesheet" href="./r-8be3690c8a/walk.css" />
 </head>
 <body>
   <main id="game" aria-label="重庆三维街区模拟">
+    <div id="downState" role="status" aria-live="assertive" hidden><span>本次探索中断</span><strong id="downReason">从高处跌落</strong><small>即将在附近安全位置复活</small></div>
     <canvas id="viewport" aria-label="三维重庆街景，拖动以转动视角"></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <section id="status" aria-label="街区信息">
@@ -18,6 +19,7 @@
         <svg class="sign" width="33" height="33" viewBox="0 0 33 33" aria-hidden="true"><rect x="1" y="1" width="31" height="31" rx="8" stroke="currentColor" fill="none"/><path d="M6 23h5l4-9 4 6 4-11 4 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
         <div><h1>山城 · 江岸日常</h1><p class="locale" id="locale">重庆 / 渝中江边</p></div>
       </div>
+      <progress id="lifeBar" aria-label="角色生命值" max="100" value="100"></progress>
       <p id="nearObjective" class="glass" hidden></p>
     </section>
     <aside id="overview" aria-label="地图与选项">
@@ -133,6 +135,6 @@
     <noscript>此街区体验需要启用 JavaScript。</noscript>
   </main>
   <script>if(location.protocol==='file:')document.getElementById('loadMessage').textContent='请使用正式 HTTPS 试玩链接打开。';</script>
-  <script type="module" src="./r-ec04728a52/walk.js"></script>
+  <script type="module" src="./r-8be3690c8a/walk.js"></script>
 </body>
 </html>
