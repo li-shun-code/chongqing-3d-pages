@@ -2,12 +2,12 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="build" content="de4e9d8d5a">
+  <meta name="build" content="1983ce77ea">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="description" content="可步行、开车和进店的重庆渝中江边街区原型。">
   <title>山城 · 江岸日常</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='12' fill='%23182627'/%3E%3Cpath d='M8 34h9l5-13 6 9 6-15 8 19' fill='none' stroke='%23fbd19a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./r-de4e9d8d5a/walk.css" />
+  <link rel="stylesheet" href="./r-1983ce77ea/walk.css" />
 </head>
 <body>
   <main id="game" aria-label="重庆三维街区模拟">
@@ -28,12 +28,25 @@
         <button type="button" id="mapBtn" class="glass button" title="M · 打开大地图" aria-haspopup="dialog" aria-expanded="false">
           <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.4 4.9 7.3 3l5.3 2 5-2v12.1l-5 2-5.3-2-4.9 2V4.9Z M7.3 3v12.1 M12.6 5v12.1" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg><span>地图</span>
         </button>
+        <button type="button" id="miniMapToggle" class="glass button" title="小地图" aria-label="展开小地图" aria-expanded="false" aria-controls="miniMapPanel">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.4" stroke="currentColor" stroke-width="1.4"/><path d="m12.9 6.2-1.7 5-4.1 2.6 1.7-5 4.1-2.6Z" fill="currentColor"/></svg>
+        </button>
         <button type="button" id="optionsBtn" class="glass button" title="更多选项" aria-expanded="false" aria-controls="playOptions">⋯</button>
       </div>
+      <section id="miniMapPanel" hidden aria-label="附近路线图">
+        <header class="local-map-head">
+          <p id="miniMapLayer" aria-live="polite">附近路线</p>
+          <button id="miniFullMap" type="button" aria-label="打开大地图" title="打开大地图">大图</button>
+        </header>
+        <canvas id="localMapCanvas" width="340" height="208" aria-label="朝北参考的局部地图，白色箭头为人物，青色箭头为无人机"></canvas>
+        <footer class="local-map-legend" aria-label="小地图图例">
+          <span><i class="local-road"></i>车道</span><span><i class="local-foot"></i>巷道</span><span><i class="local-stair"></i>台阶</span><span><b>轨</b>站口</span><span><i class="local-water"></i>水面</span>
+        </footer>
+      </section>
       <div id="playOptions" class="glass" hidden>
         <div class="options-row">
           <button type="button" id="dayBtn" class="glass button" title="T · 调整时间" aria-label="调整时间，当前 16:20" aria-haspopup="dialog" aria-controls="clockPicker" aria-expanded="false"><span id="dayIcon" aria-hidden="true">☀</span><span id="dayLabel">16:20</span><span class="clock-caret" aria-hidden="true">⌄</span></button>
-          <button id="weatherBtn" class="glass button" type="button" aria-label="切换晴雾雨" hidden>晴朗</button>
+          <button id="weatherBtn" class="glass button" type="button" aria-label="天气设置" aria-haspopup="dialog" hidden>晴朗</button>
           <button id="viewBtn" class="glass button" type="button" aria-label="切换第一第三人称">第三人称</button>
           <button id="droneBtn" class="glass button" type="button" aria-label="切换无人机镜头" aria-pressed="false">无人机镜头</button>
           <button type="button" id="streetVoices" class="glass button" aria-pressed="false" title="附近行人的环境对白">街声：关</button>
@@ -42,36 +55,72 @@
         </div>
       </div>
     </aside>
-    <dialog id="clockPicker" class="glass" aria-labelledby="clockTitle">
+    <dialog id="clockPicker" class="glass" aria-labelledby="clockTitle" aria-describedby="clockHint">
       <header class="clock-head"><h2 id="clockTitle">调整时间</h2><output id="clockPreview" aria-label="预选时刻" aria-live="off">16:20</output></header>
       <div class="clock-dials">
         <div><p id="clockHourTitle">小时</p><div class="clock-wheel-wrap"><div id="clockHours" class="clock-wheel" role="spinbutton" tabindex="0" aria-labelledby="clockHourTitle" aria-valuemin="0" aria-valuemax="23" aria-valuenow="16"></div></div></div>
         <div><p id="clockMinuteTitle">分钟</p><div class="clock-wheel-wrap"><div id="clockMinutes" class="clock-wheel" role="spinbutton" tabindex="0" aria-labelledby="clockMinuteTitle" aria-valuemin="0" aria-valuemax="59" aria-valuenow="20"></div></div></div>
       </div>
+      <p id="clockHint">时钟自动流转，确认后从新时刻继续。</p>
       <footer class="clock-actions"><button id="clockCancel" class="button" type="button">取消</button><button id="clockConfirm" class="primary" type="button">确认时间</button></footer>
+    </dialog>
+    <dialog id="weatherPicker" class="weather-picker glass" aria-labelledby="weatherHeading">
+      <header><div><p class="eyebrow">山城天气</p><h2 id="weatherHeading">天气设置</h2></div><button class="glass button" id="weatherClose" aria-label="关闭天气设置" type="button">×</button></header>
+      <p id="weatherStatus" role="status"></p>
+      <div class="weather-choices" role="group" aria-label="游戏天气模式">
+        <button type="button" data-weather="auto">自动（晴天为主）</button><button type="button" data-weather="clear">晴朗</button>
+        <button type="button" data-weather="cloudy">多云</button><button type="button" data-weather="mist">薄雾</button>
+        <button type="button" data-weather="rain">下雨</button><button type="button" data-weather="storm">雷阵雨</button>
+      </div>
+      <div class="weather-choices weather-access" role="group" aria-label="雨声和画面设置">
+        <button type="button" id="weatherAudio" aria-pressed="false">天气声音：关</button>
+        <button type="button" id="weatherLightning" aria-pressed="true">雷电柔光：开</button>
+      </div>
+      <p class="weather-description">固定天气不会自动切换。开启系统“减少动态效果”时不显示雷电柔光。</p>
     </dialog>
     <dialog id="travelMap" aria-labelledby="travelTitle">
       <header class="atlas-top">
-        <div><p class="eyebrow">渝中 · 江北 · 南岸</p><h2 id="travelTitle">山城大地图</h2></div>
+        <h2 id="travelTitle">山城大地图</h2>
+        <nav id="atlasDistricts" aria-label="查看已建区域"></nav>
         <button type="button" id="closeMap" class="button" aria-label="关闭地图">×</button>
       </header>
       <div class="atlas-body">
-        <div class="atlas-map">
-          <p class="atlas-legend"><b>▲</b> 人物位置 <span id="atlasDroneLegend" hidden><i></i><b style="color:#6fe0d8">◆</b> 无人机</span> <i></i><b id="atlasPinLegend">●</b> <span id="atlasPinLabel">可传送点</span> <i></i> 游戏地图，不作导航</p>
-          <div id="mapDrawing">
-            <canvas id="worldMap" width="660" height="520" aria-label="街区全图，白色箭头是当前位置"></canvas>
-            <div id="travelPins"></div>
+        <div id="mapDrawing" tabindex="0" role="group" aria-label="可交互地图" aria-describedby="atlasHow">
+          <canvas id="worldMap" width="660" height="520" aria-hidden="true"></canvas>
+          <div id="travelPins"></div>
+          <div id="travelLoad" data-atlas-control hidden>
+            <div class="journey-ticket">
+              <div class="journey-orbit" aria-hidden="true"><i></i></div>
+              <div class="journey-copy">
+                <p id="journeyDestination"></p>
+                <p id="journeyStage" role="status" aria-live="polite" aria-atomic="true"></p>
+              </div>
+              <button type="button" id="travelCancel" class="button">取消传送</button>
+            </div>
+          </div>
+          <div class="atlas-compass" aria-hidden="true">北<svg viewBox="0 0 22 24"><path d="m11 2 6 18-6-4-6 4z"/></svg></div>
+          <div class="atlas-controls" role="group" aria-label="地图视角" data-atlas-control>
+            <button type="button" id="atlasIn" aria-label="放大地图">+</button><button type="button" id="atlasOut" aria-label="缩小地图">−</button>
+            <button type="button" id="atlasHere" aria-label="地图回到当前位置">◎</button>
           </div>
         </div>
-        <section class="atlas-sidebar" aria-label="地图地点、地标和任务">
-          <div id="atlasLayers" role="group" aria-label="地图图层">
-            <button type="button" id="atlasPlaces" aria-pressed="true" aria-controls="travelList">传送地点</button>
-            <button type="button" id="atlasLandmarks" aria-pressed="false" aria-controls="landmarkList">认识地标</button>
-          </div>
-          <div id="travelList"></div>
-          <div id="landmarkList" hidden></div>
-          <details id="objective">
-            <summary>委托与路线</summary>
+        <aside id="atlasCard" aria-labelledby="atlasCardName" hidden>
+          <header>
+            <div><p id="atlasCardBadge"></p><h3 id="atlasCardName"></h3></div>
+            <button type="button" id="clearMapPlace" aria-label="收起地点详情">×</button>
+          </header>
+          <p id="atlasCardNote"></p>
+          <footer><p id="travelNotice" role="status"></p><button type="button" class="primary" id="travelConfirm" hidden disabled>传送</button></footer>
+        </aside>
+      </div>
+      <footer class="atlas-footer">
+        <div class="atlas-legend" aria-label="地图图例">
+          <span><b>➜</b> 传送点</span><span><b class="atlas-isolated">⊡</b> 独立区</span><span><b class="atlas-visit">◇</b> 地标</span><span><b class="atlas-rail">▥</b> 站口</span>
+        </div>
+        <span id="atlasHow"><span class="atlas-desktop-hint">拖动 · 滚轮缩放</span><span class="atlas-touch-hint">拖动 · 双指缩放</span> · 点标记看地点</span>
+        <details id="objective">
+          <summary>委托与路线</summary>
+          <div class="atlas-objective-sheet">
             <p class="eyebrow"><span id="questName">街区委托</span> <span id="stepNum">01 / 04</span></p>
             <h3 id="objectiveTitle">到山城小面找老板</h3>
             <p id="objectiveDetail">进店跟老板聊完，接一单江边取送。</p>
@@ -81,12 +130,8 @@
               <button id="metroBtn" type="button" aria-pressed="false" hidden>坐地铁</button>
               <button id="eighteenBtn" type="button" aria-pressed="false" hidden>十八梯</button>
             </div>
-          </details>
-        </section>
-      </div>
-      <footer class="atlas-bottom">
-        <p id="travelNotice" role="status">选择地图上的圆点或右侧地点。配送车留在原地。</p>
-        <button type="button" class="primary" id="travelConfirm" disabled>传送</button>
+          </div>
+        </details>
       </footer>
     </dialog>
     <div id="marker" hidden aria-hidden="true"><span class="marker-icon"><i></i></span><span id="markerText"></span></div>
@@ -95,7 +140,7 @@
       <button id="action" type="button" class="glass button" hidden><kbd>E</kbd><span id="actionText">交互</span></button>
       <div id="speed" class="glass" hidden><span id="gear">D</span><strong id="speedValue">0</strong><small>km/h</small></div>
     </div>
-    <div id="streetKeys"><button class="glass button" id="streetTool" hidden>装备 AK</button><button class="glass button" id="streetAct" hidden>出拳</button></div><i id="crosshair" hidden aria-hidden="true"></i>
+    <div id="streetKeys"><button type="button" class="glass button" id="streetTool" hidden title="Q 切换 · 1 AK · 2 短枪 · 3 空手">装备 AK</button><button type="button" class="glass button" id="streetAct" hidden title="J · 街头动作">出拳</button></div><i id="crosshair" hidden aria-hidden="true"></i>
     <div id="touch" aria-label="触屏操控">
       <div id="stick" aria-label="移动摇杆"><span id="stickHandle"></span><i>移动</i></div>
       <div id="dronePads" hidden><button aria-label="镜头升高" id="ascend" type="button">升</button><button aria-label="镜头下降" id="descend" type="button">降</button></div>
@@ -116,12 +161,12 @@
           <dl>
             <div><dt>步行</dt><dd>WASD 移动，Shift 小跑；拖动画面或按左右方向键转头。</dd></div>
             <div><dt>开车</dt><dd>W 油门，S 刹车／倒车，A/D 转向，空格制动。停车后按 E 下车，V 切驾驶席。靠近慢驶或停着的街车可接管。</dd></div>
-            <div><dt>街头</dt><dd>面向路人，J 出拳。Q 装备或收起游戏 AK，按住 J 连发。路人只会短暂避让；松手即停。</dd></div>
-            <div><dt>触屏</dt><dd>摇杆移动／转向；开车用右侧油门、刹车和倒车，拖动画面看周围。</dd></div>
+            <div><dt>街头</dt><dd>面向路人，J 出拳。Q 循环切换空手、AK、短枪，也可按 1／2／3 直接选择。AK 按住 J 连发，短枪点按一次打一发；松手即停。</dd></div>
+            <div><dt>触屏</dt><dd>左手摇杆移动，右侧空白处拖动视角。大圆出拳或发射，小圆换武器；开车时右侧换为油门、刹车和倒车。</dd></div>
             <div><dt>地铁</dt><dd>点「坐地铁」找站口，步行到站牌，按 E 或点交互。沿加速通道下行后等候开门，先上车、过江，到站后下车，再出站或点返程。路线、站台和运行时间仅为体验设计。</dd></div>
-            <div><dt>地图</dt><dd>M 或点地图按钮；选地点并确认才传送，汽车留在原地，不算过桥、步行到访前庭或送达。地铁、电梯内或持竿时不能传送；取景时请先收回镜头。观音桥和南坪目前是独立可步行街区，经全图切换。</dd></div>
+            <div><dt>地图</dt><dd>M 或点地图按钮；拖动地图、滚轮或双指缩放，点击图上标记后确认才传送，汽车留在原地，不算过桥、步行到访前庭或送达。地铁、电梯内或持竿时不能传送。按指南针可展开附近小地图。观音桥、李子坝和南坪是独立可步行区，经大地图切换。</dd></div>
             <div><dt>钓鱼</dt><dd>沿嘉滨路顺江走到「嘉陵江垂钓台」指示牌，从开口沿台阶走下。到木平台靠栏处按 E 抛竿，浮漂晃动时按 E 收竿。</dd></div>
-            <div><dt>时间</dt><dd>T 打开小时和分钟滚轮，确认后生效。Y 单独切换晴、雾、雨，不会改变时刻。</dd></div>
+            <div><dt>时间</dt><dd>T 打开小时和分钟滚轮，确认后从新时刻继续流转。黄昏街灯先亮，店铺檐灯和楼上灯光随后点亮。Y 打开天气面板，可选自动、晴朗、多云、薄雾、下雨或雷阵雨；改天气不会改变时刻。</dd></div>
             <div><dt>视角</dt><dd>V 切换第一／第三人称。户外按 G 或点「无人机镜头」取景，人物留在原地；WASD 平移、R/F 升降，Shift 加速，拖动或用方向键及 PageUp/PageDown 转动。飞行时可直接打开地图传送，人物抵达目的地，镜头继续航拍。按 G、Esc 或点「收回镜头」回到人物。</dd></div>
           </dl>
           <p id="attribution">地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap contributors</a> · ODbL 1.0 | 地表 Copernicus DEM GLO-30 | 店铺、街道尺度及建筑造型为艺术改编。角色、委托均虚构，不作导航或测绘。 <a href="./credits.html">素材署名与数据许可</a></p>
@@ -131,10 +176,10 @@
         <button id="panelConfirm" type="button" class="primary">继续</button>
       </div>
     </section>
-    <div id="loading" class="loading"><span class="eyebrow">重庆 · 渝中</span><strong>山城 · 江岸日常</strong><p id="loadMessage">正在加载街区…</p></div>
+    <div id="loading" class="loading"><span class="eyebrow">重庆 · 渝中</span><strong>山城 · 江岸日常</strong><p id="loadMessage">正在加载街区正式模型…</p><button class="glass button" id="loadRetry" type="button" hidden>重试加载</button></div>
     <noscript>此街区体验需要启用 JavaScript。</noscript>
   </main>
   <script>if(location.protocol==='file:')document.getElementById('loadMessage').textContent='请使用正式 HTTPS 试玩链接打开。';</script>
-  <script type="module" src="./r-de4e9d8d5a/walk.js"></script>
+  <script type="module" src="./r-1983ce77ea/walk.js"></script>
 </body>
 </html>
