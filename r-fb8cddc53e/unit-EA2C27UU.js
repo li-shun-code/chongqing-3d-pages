@@ -1,0 +1,1 @@
+import{a,b,c,d,e,f,g}from"./unit-M5JKNRLG.js";import"./unit-QNZTDQ7F.js";import"./unit-ZKXNUMWM.js";export{g as approachSources,b as formalStream,e as formalTriangles,f as loadFormalGLTF,a as makeModelStream,c as setFormalWarmup,d as validFormal};
